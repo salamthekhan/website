@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DhikrFlow</title>
+<meta name="claude:search" content="A 3D browser game where a black-and-white football jumps across a path of mud and grass blocks. Each jump is one recitation of a dua such as Astaghfirullah, plus duas for rizq and debt. Looks like a bright low-poly world. Also called a dhikr counter game or tasbih game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9fd8e8">
+<meta name="description" content="A simple 3D dhikr and dua recitation game. Take one jump at a time.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DhikrFlow">
+<style>
+:root{--fg:#292b27;--card:rgba(250,248,241,.96);--ac:#78816b;--ac2:#c8ad76;--line:rgba(41,43,39,.13);--soft:rgba(41,43,39,.045);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fg:#eeeae0;--card:rgba(35,36,33,.96);--ac:#929b83;--ac2:#c8ad76;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.06)}}
+:root[data-theme="dark"]{--fg:#eeeae0;--card:rgba(35,36,33,.96);--ac:#929b83;--ac2:#c8ad76;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.06)}
+html,body{height:100%;margin:0;overflow:hidden;background:#9fd8e8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;text-align:center;pointer-events:none}
+#cnt{display:inline-block;background:var(--card);padding:6px 18px;border-radius:20px;font-weight:700;font-size:20px}
+#bar{width:min(320px,70vw);height:8px;background:rgba(0,0,0,.2);border-radius:4px;margin:8px auto 0;overflow:hidden}
+#fill{height:100%;width:0;background:var(--ac2);transition:width .2s}
+#say{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:0;right:0;text-align:center;pointer-events:none;padding:0 16px}
+#say > div{display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:min(90vw,720px);margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+#ar{display:block;font-size:24px;line-height:1.5;direction:rtl;background:transparent}
+#tr{display:block;font-size:14px;line-height:1.45;opacity:.85;background:transparent}
+#hint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:0;right:0;text-align:center;font-size:14px;color:#10231c;font-weight:600;pointer-events:none}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px;overflow:hidden}
+.card{background:var(--card);border-radius:20px;padding:20px;max-width:440px;width:100%;box-sizing:border-box;max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--ac);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--ac2)}
+#list{max-height:34vh;overflow-y:auto;padding-right:5px;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}.custom-card h1{margin-bottom:4px}.custom-card textarea{min-height:110px;resize:vertical}.custom-card .subtle{font-size:12px;opacity:.6;margin:0 0 14px}
+h1{margin:0 0 4px;font-size:21px;font-weight:650;letter-spacing:-.35px}p{margin:2px 0 14px;font-size:13px;opacity:.66}.card{max-width:400px;padding:22px}.row{padding:11px 13px;border:1px solid transparent;border-radius:10px;margin:3px 0;cursor:pointer;font-size:14px;transition:background .15s,border-color .15s}.row.sel{border-color:var(--line);background:var(--soft)}.row .a{display:none}.row .t{font-size:14px;opacity:.88;margin:0}.row .m{display:none}.row u{cursor:pointer;margin-left:8px;font-size:11px;opacity:.65}#preview{padding:18px 14px 16px;margin:12px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-align:center}#previewAr{direction:rtl;font-size:27px;line-height:1.9;font-family:serif}#previewTr{font-size:13px;line-height:1.55;opacity:.7;margin-top:7px}#previewLabel{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;margin-bottom:8px}#repsLabel{display:block;font-size:11px;opacity:.6;margin:0 0 3px}#repsInput{margin:3px 0 8px}.menu-actions{display:block;margin-top:10px}.menu-actions button{margin:0}#add{padding-top:8px}#add label,.custom-card label{display:block;font-size:11px;opacity:.6;margin:10px 0 3px}input,textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:inherit;font-size:14px}textarea{font-size:20px;line-height:1.7}.lnk{background:none!important;color:var(--fg)!important;opacity:.72;font-weight:500!important;font-size:13px!important;padding:9px!important}#addB{display:block;width:100%;margin:12px 0 14px!important;padding:13px 14px!important;border:1px solid var(--line)!important;border-radius:12px;background:var(--soft)!important;color:var(--fg)!important;opacity:1!important;font-size:14px!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.04)}#addB:hover{background:var(--soft)!important;border-color:var(--ac)!important}
+button{display:block;width:100%;text-align:center;margin:6px 0;padding:11px 14px;border:0;border-radius:12px;background:var(--fg);color:var(--card);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button small{display:block;font-weight:400;opacity:.9;font-size:12px}
+button.mix{background:var(--ac2);color:#292b27}
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:auto;padding:8px 12px;background:var(--card);color:var(--fg)}
+#soundBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:auto;margin:0;padding:8px 12px;background:var(--card);color:var(--fg);font-size:13px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#soundBtn{display:flex;align-items:center;gap:7px}
+#soundBtn svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#menuHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+#menuHeading h1{margin:0}
+#menuHeading p{margin:2px 0 9px}
+
+.hide{display:none}
+
+@media (max-width:600px){
+  #cnt{font-size:18px;padding:6px 14px}
+  #say{top:calc(env(safe-area-inset-top,0px) + 62px)}
+  #ar{font-size:clamp(20px,5.8vw,24px)}
+  #tr{font-size:13px}
+  #hint{font-size:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:0 12px}
+  #soundBtn{top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;padding:7px 10px;font-size:12px}
+  #menuBtn{top:calc(env(safe-area-inset-top,0px) + 8px);padding:7px 10px;font-size:12px}
+  .card{padding:18px;max-height:calc(100dvh - 24px)}
+  .ov{padding:12px}
+}
+@media (max-height:560px){
+  #say{top:calc(env(safe-area-inset-top,0px) + 54px)}
+  #say > div{padding:5px 12px}
+  #ar{font-size:20px}
+  #hint{font-size:11px;bottom:calc(env(safe-area-inset-bottom,0px) + 7px)}
+  .card{max-height:calc(100dvh - 16px);padding:14px}
+  #preview{padding:10px;margin:8px 0}
+}
+
+#appCredit{margin:18px 0 2px;padding-top:13px;border-top:1px solid var(--line);text-align:center;font-size:12px;opacity:.72}
+#appCredit strong{font-weight:650;opacity:1}
+#appSocials{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:10px}
+#appSocials a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:var(--fg);background:var(--soft);border:1px solid var(--line);text-decoration:none;transition:transform .15s,background .15s}
+#appSocials a:hover{transform:translateY(-2px);background:var(--line)}
+#appSocials svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#appSocials .fill{fill:currentColor;stroke:none}
+
+/* Compact menu: keep the setup screen comfortably inside the viewport. */
+#mainMenuCard{max-height: min(820px, calc(100dvh - 40px));padding:18px;}
+#mainMenuCard h1{font-size:20px;margin-bottom:2px}
+#mainMenuCard>p:first-of-type{margin:0 0 9px;font-size:12px}
+#mainMenuCard #list{max-height:clamp(112px, 21dvh, 190px);padding-right:4px}
+#mainMenuCard .row{padding:8px 11px;margin:2px 0;font-size:13px}
+#mainMenuCard .row .t{font-size:13px}
+#mainMenuCard #addB{margin:7px 0 8px!important;padding:9px 12px!important;font-size:13px!important}
+#mainMenuCard #preview{padding:9px 12px 10px;margin:7px 0 9px}
+#mainMenuCard #previewLabel{font-size:9px;margin-bottom:3px}
+#mainMenuCard #previewAr{font-size:24px;line-height:1.55}
+#mainMenuCard #previewTr{font-size:12px;line-height:1.35;margin-top:3px}
+#mainMenuCard #repsLabel{font-size:10px;margin-bottom:1px}
+#mainMenuCard #repsInput{padding:8px 10px;margin:2px 0 5px;font-size:13px}
+#mainMenuCard .menu-actions{margin-top:6px}
+#mainMenuCard #go{padding:10px 12px;margin:4px 0;font-size:14px}
+#mainMenuCard #today{font-size:11px;margin:7px 0 0!important}
+#mainMenuCard #appCredit{margin:10px 0 0;padding-top:8px;font-size:10px}
+#mainMenuCard #appSocials{gap:10px;margin-top:6px}
+#mainMenuCard #appSocials a{width:25px;height:25px}
+#mainMenuCard #appSocials svg{width:13px;height:13px}
+@media(max-width:600px){
+  #mainMenuCard{width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);padding:15px;border-radius:17px}
+  #mainMenuCard #list{max-height:clamp(105px, 19dvh, 165px)}
+  #mainMenuCard .row{padding:7px 10px}
+  #mainMenuCard #preview{padding:8px 10px;margin:6px 0 7px}
+  #mainMenuCard #previewAr{font-size:22px}
+}
+@media(max-height:650px){
+  #mainMenuCard{padding:12px}
+  #mainMenuCard #list{max-height:18dvh}
+  #mainMenuCard #preview{padding:6px 9px;margin:5px 0}
+  #mainMenuCard #previewAr{font-size:20px;line-height:1.4}
+  #mainMenuCard #appCredit{margin-top:6px;padding-top:5px}
+}
+</style></head><body>
+<div id="hud"><span id="cnt">0 / 100</span><div id="bar"><div id="fill"></div></div></div>
+<button id="soundBtn" type="button" aria-pressed="false"><svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span id="soundLabel">Sound On</span></button>
+<button id="menuBtn">Menu</button>
+<div id="say"><div><div id="ar"></div><div id="tr"></div></div></div>
+<div id="hint">Say it out loud, then tap or press Space to jump</div>
+<div class="ov" id="menu"><div class="card" id="mainMenuCard"><div id="menuHeading"><div><h1>DhikrFlow</h1><p>Choose what you want to recite.</p></div></div><div id="list"></div><button class="lnk" id="addB" type="button">＋ Add your own dua</button><div id="preview"><div id="previewLabel">Selected dua</div><div id="previewAr"></div><div id="previewTr"></div></div><label id="repsLabel" for="repsInput">Number of repetitions</label><input id="repsInput" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric"><div class="menu-actions"><button id="go">Begin</button></div><p id="today" style="text-align:center;margin:12px 0 0"></p><div id="appCredit">App by <strong>Salam Khan</strong><nav id="appSocials" aria-label="Salam Khan social links">
+<a href="https://www.youtube.com/@salamthekhan" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M22 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.5A2.5 2.5 0 0 0 2.4 7.3C2 8.8 2 12 2 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.5a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12Z"/><path d="m10 9 5 3-5 3z"/></svg></a>
+<a href="https://www.instagram.com/salamthekhan/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+<a href="https://www.facebook.com/salamthekhan" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h1.7V1.4C17 1.2 15.8 1 14.3 1 11.2 1 9 2.9 9 6.4V9H6v4h3v8z"/></svg></a>
+<a href="https://www.tiktok.com/@salamthekhan" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.2a4.2 4.2 0 1 1-4-4.2"/><path d="M14 3c.5 3.2 2.4 5.1 5.5 5.4"/></svg></a>
+</nav></div></div><div class="card custom-card hide" id="customMenu"><button class="lnk" id="backCustom" style="width:auto;text-align:left;padding-left:0!important">← Back to duas</button><h1>Add your own dua</h1><p class="subtle">Paste the Arabic text below. Translation is optional.</p><label for="cA">Arabic dua</label><textarea id="cA" dir="rtl" rows="3" placeholder="Paste your Arabic dua here"></textarea><label for="cT">Translation <span style="opacity:.6">· optional</span></label><input id="cT" placeholder="Add a translation (optional)"><label for="cN">Number of recitations</label><input id="cN" type="number" min="1" max="1000" placeholder="33"><button id="cS">Save dua</button></div></div>
+<div class="ov hide" id="done"><div class="card"><h1>Masha'Allah!</h1><p id="doneTxt"></p><button id="again">Back to menu</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const D=[
+{n:"Astaghfirullah",a:"أَسْتَغْفِرُ اللّٰهَ",m:"I seek forgiveness from Allah",c:100},
+{n:"SubhanAllahi wa bihamdihi",a:"سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ",m:"Glory and praise be to Allah",c:100},
+{n:"La hawla wa la quwwata illa billah",a:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ",m:"There is no power or might except with Allah",c:100},
+{n:"Salawat on the Prophet S.A.W",a:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",m:"O Allah, send blessings upon Muhammad",c:100},
+{n:"Halal rizq and relief from debt",a:"اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",m:"O Allah, suffice me with Your halal over Your haram, and enrich me by Your grace over all besides You",c:33},
+{n:"Beneficial rizq (morning)",a:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",m:"O Allah, I ask You for beneficial knowledge, good provision and accepted deeds",c:33},
+{n:"Dua of Prophet Yunus A.S (relief from distress)",a:"لَا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",m:"There is no god but You, glory to You, I was among the wrongdoers",c:33},
+{n:"Hasbunallah (trust in Allah)",a:"حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ",m:"Allah is enough for us, and He is the best disposer of affairs",c:33}];
+const $=id=>document.getElementById(id);
+let mode=null,target=100,count=0,blocks=[],jumping=false,jt=0,from,to,playing=false;
+function today(){try{const k=new Date().toDateString(),s=JSON.parse(localStorage.getItem("dj")||"{}");return s.d===k?s.n:0}catch(e){return 0}}
+function addToday(){try{const k=new Date().toDateString(),n=today()+1;localStorage.setItem("dj",JSON.stringify({d:k,n}))}catch(e){}}
+function showToday(){$("today").textContent="Recitations today: "+today()}
+const L=$("list");let sel=0,custom=[];
+try{custom=JSON.parse(localStorage.getItem("djc")||"[]")}catch(e){}
+custom.forEach(c=>D.push(c));
+function row(i,a,t,m,c){const r=document.createElement("div");r.className="row"+(i==sel?" sel":"");const y=document.createElement("div");y.className="t";y.textContent=t;r.append(y);
+ if(c){const u=document.createElement("u");u.textContent="Remove";u.onclick=e=>{e.stopPropagation();const k=custom.indexOf(c);custom.splice(k,1);D.splice(D.indexOf(c),1);try{localStorage.setItem("djc",JSON.stringify(custom))}catch(er){}sel=0;renderList()};y.append(u)}
+ r.onclick=()=>{sel=i;renderList()};L.appendChild(r)}
+function renderList(){L.innerHTML="";D.forEach((d,i)=>row(i,d.a,d.n,d.m,d.custom?d:null));row(-1,"","All duas, one after another · Mix","");const d=sel<0?{a:"All duas, one after another",m:"Move through your saved duas with each jump."}:D[sel];$("previewAr").textContent=d.a;$("previewTr").textContent=d.m||"";$("preview").style.display="block";$("repsInput").value=sel<0?100:(D[sel].c||33)}
+$("addB").onclick=()=>{$("mainMenuCard").classList.add("hide");$("customMenu").classList.remove("hide");$("cA").focus()};
+$("backCustom").onclick=()=>{$("customMenu").classList.add("hide");$("mainMenuCard").classList.remove("hide")};
+$("cS").onclick=()=>{const a=$("cA").value.trim();if(!a){$("cA").focus();return}const d={n:"My dua",a,m:$("cT").value.trim(),c:Math.max(1,Math.min(1000,parseInt($("cN").value)||33)),custom:1};D.push(d);custom.push(d);try{localStorage.setItem("djc",JSON.stringify(custom))}catch(e){}$("cA").value=$("cT").value=$("cN").value="";sel=D.length-1;renderList();$("customMenu").classList.add("hide");$("mainMenuCard").classList.remove("hide")};
+$("go").onclick=()=>start(sel);
+renderList();
+
+
+showToday();
+// three
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=THREE.sRGBEncoding;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.fog=new THREE.Fog(0xf0d4a8,30,95);
+const C=new THREE.PerspectiveCamera(55,1,.1,300);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(200,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:"varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.98,.82,.6),b=vec3(.3,.58,.9);gl_FragColor=vec4(mix(a,b,smoothstep(-.02,.55,h)),1.);}"}));sky.renderOrder=-1;S.add(sky);
+const sunD=new THREE.Mesh(new THREE.SphereGeometry(7,16,12),new THREE.MeshBasicMaterial({color:0xfff1c0,fog:false}));S.add(sunD);
+S.add(new THREE.HemisphereLight(0xcfe4ff,0x8a6a40,.8));
+const sun=new THREE.DirectionalLight(0xfff0d0,1.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-16;sc.right=sc.top=16;sc.near=1;sc.far=70;sun.shadow.bias=-.0005;S.add(sun,sun.target);
+function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener("resize",rs);rs();
+const wg=new THREE.PlaneGeometry(200,500,40,100);wg.rotateX(-Math.PI/2);const wp=wg.attributes.position,wb=new Float32Array(wp.count*2);for(let i=0;i<wp.count;i++){wb[i*2]=wp.getX(i);wb[i*2+1]=wp.getZ(i)}
+const water=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:0x2a9fc4,shininess:100,specular:0xffffff,flatShading:true,transparent:true,opacity:.92}));water.position.y=-6;water.receiveShadow=true;S.add(water);
+const dirtMs=[0x9a5a32,0x87502d,0xa9683a].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const grassMs=[0x55b94b,0x48a83f,0x69c957].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const leafMs=[0x66845e,0x587751,0x78966a].map(c=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:1}));
+const soilM=new THREE.MeshLambertMaterial({color:0x4e2f1a});
+const goldM=new THREE.MeshStandardMaterial({color:0xc8ad76,emissive:0x9b7840,emissiveIntensity:.35,roughness:.4,metalness:.3});
+const archDoneM=new THREE.MeshStandardMaterial({color:0x788f83,emissive:0x405e50,emissiveIntensity:.55,roughness:.4,metalness:.25});
+let finalArch=null;
+const gD=new THREE.BoxGeometry(2.2,1,2.2),gT=new THREE.BoxGeometry(2.3,.3,2.3),gS=new THREE.BoxGeometry(2.24,.18,2.24),gC=new THREE.CylinderGeometry(1.556,.5,2.2,4).rotateY(Math.PI/4),gTuft=new THREE.ConeGeometry(.08,.35,4),gF=new THREE.SphereGeometry(.09,6,5);
+const world=new THREE.Group();S.add(world);
+function M(g,m,x,y,z,p){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function pos(i){return new THREE.Vector3(Math.sin(i*.55)*2.2,0,-i*3.2)}
+function build(n){
+ world.clear();blocks=[];const rnd=Math.random;
+ for(let i=0;i<=n;i++){const g=new THREE.Group();
+  M(gD,dirtMs[i%3],0,-.8,0,g);M(gC,dirtMs[(i+1)%3],0,-2.4,0,g);M(gS,soilM,0,-.4,0,g);
+  const t=M(gT,i==0?goldM:grassMs[i%3],0,-.15,0,g);
+  for(let k=0;k<4;k++){const s=M(gTuft,grassMs[(k+i)%3],(rnd()-.5)*1.9,.17,(rnd()-.5)*1.9,g);s.rotation.z=(rnd()-.5)*.4}
+  if(rnd()<.4)M(gF,new THREE.MeshLambertMaterial({color:[0xff6b81,0xffd93d,0xffffff,0xc77dff][i%4]}),(rnd()-.5)*1.6,.2,(rnd()-.5)*1.6,g);
+  g.position.copy(pos(i));world.add(g);blocks.push(t)}
+ for(let i=0;i<30;i++){const g=new THREE.Group(),r=1.5+rnd()*1.5,h=1+rnd()*1.2;
+  M(new THREE.CylinderGeometry(r,r*.9,.5,8),grassMs[i%3],0,0,0,g);M(new THREE.CylinderGeometry(r*.9,.2,r*1.6,8),dirtMs[i%3],0,-.5-r*.8,0,g);
+  M(new THREE.CylinderGeometry(.15,.2,h,6),soilM,0,.25+h/2,0,g);
+  for(let k=0;k<3;k++)M(new THREE.IcosahedronGeometry(.9-k*.2,0),leafMs[(i+k)%3],0,.25+h+k*.55,0,g);
+  g.position.set((i%2?1:-1)*(7+rnd()*9),-1+rnd()*5,10-rnd()*(n*3.2+30));world.add(g)}
+ const a=new THREE.Mesh(new THREE.TorusGeometry(2.1,.14,8,32,Math.PI),goldM);a.position.copy(pos(n));a.castShadow=true;world.add(a);finalArch=a;
+}
+const clouds=new THREE.Group();S.add(clouds);const cm=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x666666});
+for(let i=0;i<16;i++){const c=new THREE.Group();for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*1.5,10,8),cm);m.position.set(k*2.2-3,Math.random(),Math.random()*1.5);m.scale.y=.6;c.add(m)}c.position.set((Math.random()-.5)*120,14+Math.random()*10,-Math.random()*340);clouds.add(c)}
+const P=new THREE.Group(),B=new THREE.Group();P.add(B);
+function bx(g,c,x,y,z,p){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;(p||B).add(m);return m}
+
+function buildFootball(){
+ B.clear();B.position.set(0,1,0);
+ const radius=.9;
+ const white=new THREE.Mesh(new THREE.SphereGeometry(radius,64,48),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.78}));
+ white.castShadow=true;white.receiveShadow=true;B.add(white);
+
+ // A classic football layout: 12 pentagons placed at the vertices of an icosahedron.
+ // Each black panel is tessellated and projected onto the sphere so it follows
+ // the ball's curvature instead of being hidden inside the white surface.
+ const phi=(1+Math.sqrt(5))/2;
+ const directions=[
+  [-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],
+  [0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],
+  [phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
+ ];
+ const black=new THREE.MeshStandardMaterial({color:0x080808,roughness:.88,side:THREE.DoubleSide});
+ const patchRadius=.245, surfaceOffset=.014, subdivisions=10;
+
+ function makeCurvedTriangle(a,b,c){
+  const vertices=[],indices=[];
+  const rows=[];
+  for(let i=0;i<=subdivisions;i++){
+   rows[i]=[];
+   for(let j=0;j<=subdivisions-i;j++){
+    const wa=1-(i+j)/subdivisions, wb=i/subdivisions, wc=j/subdivisions;
+    const point=a.clone().multiplyScalar(wa)
+      .addScaledVector(b,wb).addScaledVector(c,wc)
+      .normalize().multiplyScalar(radius+surfaceOffset);
+    rows[i][j]=vertices.length/3;
+    vertices.push(point.x,point.y,point.z);
+   }
+  }
+  for(let i=0;i<subdivisions;i++){
+   for(let j=0;j<subdivisions-i;j++){
+    const v0=rows[i][j],v1=rows[i+1][j],v2=rows[i][j+1];
+    indices.push(v0,v1,v2);
+    if(j<subdivisions-i-1){
+     const v3=rows[i+1][j+1];
+     indices.push(v1,v3,v2);
+    }
+   }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const mesh=new THREE.Mesh(geometry,black);
+  mesh.castShadow=true;mesh.receiveShadow=true;B.add(mesh);
+ }
+
+ directions.forEach(raw=>{
+  const normal=new THREE.Vector3(...raw).normalize();
+  const reference=Math.abs(normal.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);
+  const tangent=new THREE.Vector3().crossVectors(reference,normal).normalize();
+  const bitangent=new THREE.Vector3().crossVectors(normal,tangent).normalize();
+  const corners=[];
+  for(let i=0;i<5;i++){
+   const angle=(i*Math.PI*2/5)-Math.PI/2;
+   const direction=normal.clone()
+    .addScaledVector(tangent,Math.cos(angle)*patchRadius)
+    .addScaledVector(bitangent,Math.sin(angle)*patchRadius)
+    .normalize();
+   corners.push(direction);
+  }
+  for(let i=0;i<5;i++)makeCurvedTriangle(normal,corners[i],corners[(i+1)%5]);
+ });
+}
+buildFootball();S.add(P);
+const pg=new THREE.BoxGeometry(.14,.14,.14),parts=[];
+for(let i=0;i<36;i++){const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:i%2?0xc8ad76:0x9aa58a}));m.visible=false;S.add(m);parts.push({m,v:new THREE.Vector3(),l:0})}
+function burst(p){parts.forEach(q=>{q.m.position.copy(p);q.m.position.y+=.2;q.v.set((Math.random()-.5)*5,2+Math.random()*4,(Math.random()-.5)*5);q.l=.8;q.m.visible=true})}
+const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.1,32),new THREE.MeshBasicMaterial({color:0xfff2a8,transparent:true,opacity:0,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;S.add(ring);
+let rt=1,sq=0,shake=0;
+function visit(i){blocks[i].material=goldM;if(i>=target&&finalArch){finalArch.material=archDoneM;finalArch.scale.setScalar(1.18)}const p=pos(i);burst(p);ring.position.set(p.x,.05,p.z);rt=0;sq=1;shake=1}
+const mg=new THREE.BufferGeometry(),mp=new Float32Array(720);for(let i=0;i<240;i++){mp[i*3]=(Math.random()-.5)*30;mp[i*3+1]=Math.random()*8-1;mp[i*3+2]=(Math.random()-.5)*40}
+mg.setAttribute("position",new THREE.BufferAttribute(mp,3));const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:0xfff2a8,size:.12,transparent:true,opacity:.8,fog:false}));S.add(motes);
+function start(m){mode=m;const requested=parseInt($("repsInput").value,10);target=Math.max(1,Math.min(1000,Number.isFinite(requested)?requested:(m<0?100:D[m].c)));$("repsInput").value=target;count=0;build(target);P.position.copy(pos(0));P.position.y=0;
+ $("menu").classList.add("hide");$("done").classList.add("hide");playing=true;upd();show(null)}
+function dua(){return mode<0?D[count%D.length]:D[mode]}
+function upd(){$("cnt").textContent=count+" / "+target;$("fill").style.width=(count/target*100)+"%"}
+function show(d){$("ar").textContent=d?d.a:"";$("tr").textContent=d?d.m:"";$("say").style.visibility=d?"visible":"hidden"}
+let ac,soundEnabled=true;function tick(f){if(!soundEnabled)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.start();o.stop(ac.currentTime+.26)}catch(e){}}
+function jump(){
+ if(!playing||jumping||count>=target)return;
+ jumping=true;jt=0;from=pos(count);to=pos(count+1);
+ show(mode<0?D[count%D.length]:D[mode]);
+}
+function land(){
+ jumping=false;count++;addToday();visit(count);tick(440+(count%10)*40);upd();
+ if(count>=target){playing=false;tick(880);$("doneTxt").textContent="You completed "+target+" jumps and recited "+target+" times. May Allah accept it from you.";showToday();setTimeout(()=>$("done").classList.remove("hide"),700)}
+}
+addEventListener("keydown",e=>{if(e.code=="Space"){e.preventDefault();jump()}});
+R.domElement.addEventListener("pointerdown",jump);
+function updateSoundButton(){
+ $("soundLabel").textContent=soundEnabled?"Sound On":"Sound Off";
+ $("soundIcon").innerHTML=soundEnabled?'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>':'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 5 6m0-6-5 6"/>';
+ $("soundBtn").setAttribute("aria-label",soundEnabled?"Mute sound":"Unmute sound");
+ $("soundBtn").setAttribute("aria-pressed",String(soundEnabled));
+}
+$("soundBtn").onclick=()=>{soundEnabled=!soundEnabled;updateSoundButton();if(!soundEnabled&&ac&&ac.state==="running"){try{ac.suspend()}catch(e){}}else if(soundEnabled&&ac&&ac.state==="suspended"){try{ac.resume()}catch(e){}}};
+updateSoundButton();
+$("menuBtn").onclick=()=>{playing=false;showToday();$("menu").classList.remove("hide")};
+$("again").onclick=()=>{showToday();$("done").classList.add("hide");$("menu").classList.remove("hide")};
+let last=performance.now(),camT=new THREE.Vector3();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05),t=now/1000;last=now;
+ if(jumping){jt+=dt/.45;const k=Math.min(jt,1),s=Math.sin(k*Math.PI);P.position.lerpVectors(from,to,k);P.position.y=s*1.7;
+  P.rotation.y=Math.atan2(-(to.x-from.x),-(to.z-from.z));
+  B.rotation.x+=dt*7;B.rotation.z+=dt*2.2;B.scale.set(1-.035*s,1+.035*s,1-.035*s);
+  if(k>=1){P.position.y=0;land()}}
+ else{B.rotation.y+=dt*.35;const q=sq*.08;B.scale.set(1+q,1-q,1+q);sq=Math.max(0,sq-dt*4)}
+ rt+=dt*2;ring.material.opacity=Math.max(0,1-rt);const rr=1+rt*2.5;ring.scale.set(rr,rr,rr);
+ parts.forEach(q=>{if(q.l>0){q.l-=dt;q.v.y-=12*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=dt*6;if(q.l<=0)q.m.visible=false}});
+ goldM.emissiveIntensity=.5+.25*Math.sin(t*3);
+ const wz=P.position.z;water.position.z=wz;for(let i=0;i<wp.count;i++){const x=wb[i*2],z=wb[i*2+1]+wz;wp.setY(i,Math.sin(x*.12+t)*.3+Math.cos(z*.15+t*1.2)*.3)}wp.needsUpdate=true;
+ clouds.children.forEach(c=>{c.position.x+=dt*.6;if(c.position.x>70)c.position.x=-70});
+ motes.position.set(P.position.x,Math.sin(t*.5)*.3,P.position.z-6);
+ camT.set(P.position.x*.6,P.position.y*.3+5,P.position.z+9);C.position.lerp(camT,.1);
+ C.position.x+=(Math.random()-.5)*shake*.15;C.position.y+=(Math.random()-.5)*shake*.15;shake=Math.max(0,shake-dt*5);C.fov=55+shake*3;C.updateProjectionMatrix();
+ C.lookAt(P.position.x*.7,1,P.position.z-4);
+ sky.position.copy(C.position);sunD.position.set(C.position.x-70,C.position.y+55,C.position.z-150);
+ sun.position.set(P.position.x-12,P.position.y+18,P.position.z-10);sun.target.position.copy(P.position);
+ R.render(S,C)}
+build(100);P.position.copy(pos(0));requestAnimationFrame(loop);show(null);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support could not be registered:', err));
+  });
+}
+</script>
+</body></html>
