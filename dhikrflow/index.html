@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Dhikr Jump</title>
+<title>DhikrFlow</title>
 <meta name="claude:search" content="A 3D browser game where a blocky character jumps across a path of 100 mud and grass blocks. Each jump is one recitation of a dua such as Astaghfirullah, plus duas for rizq and debt. Looks like a bright low-poly world. Also called a dhikr counter game or tasbih game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#9fd8e8">
@@ -36,11 +36,20 @@ button small{display:block;font-weight:400;opacity:.9;font-size:12px}
 button.mix{background:var(--ac2);color:#292b27}
 #menuBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:auto;padding:8px 12px;background:var(--card);color:var(--fg)}
 #soundBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);left:10px;width:auto;margin:0;padding:8px 12px;background:var(--card);color:var(--fg);font-size:13px;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-#presenceBadge{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;display:flex;align-items:center;gap:7px;width:max-content;max-width:calc(100vw - 150px);padding:7px 10px;border-radius:999px;background:var(--card);color:var(--fg);font-size:12px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.08);pointer-events:none;white-space:nowrap}
-#presenceBadge svg{width:16px;height:16px;flex:none;opacity:.8}
-#presenceCount{font-variant-numeric:tabular-nums}
 #soundBtn{display:flex;align-items:center;gap:7px}
 #soundBtn svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#menuHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+#menuHeading h1{margin:0}
+#menuHeading p{margin:2px 0 9px}
+#characterPicker{position:relative;flex:none;z-index:8}
+#characterToggle{width:auto;display:flex;align-items:center;gap:6px;margin:0;padding:7px 9px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font-size:11px;white-space:nowrap}
+#characterOptions{position:absolute;right:0;top:calc(100% + 6px);width:150px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#characterOptions button{display:flex;align-items:center;gap:9px;width:100%;margin:2px 0;padding:9px 8px;text-align:left;background:transparent;color:var(--fg);font-size:12px;font-weight:550}
+#characterOptions button.active{background:var(--soft);outline:1px solid var(--line)}
+#characterOptions button:focus-visible,#characterToggle:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:380px){#characterToggle{padding:6px 7px;font-size:10px}#menuHeading{gap:5px}}
+
 .hide{display:none}
 
 @media (max-width:600px){
@@ -108,12 +117,18 @@ button.mix{background:var(--ac2);color:#292b27}
 }
 </style></head><body>
 <div id="hud"><span id="cnt">0 / 100</span><div id="bar"><div id="fill"></div></div></div>
-<div id="presenceBadge" aria-live="polite" title="People currently connected to Dhikr Jump"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Dhikr Right Now:</span><span id="presenceCount">—</span></div>
 <button id="soundBtn" type="button" aria-pressed="false"><svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><span id="soundLabel">Sound On</span></button>
 <button id="menuBtn">Menu</button>
 <div id="say"><div><div id="ar"></div><div id="tr"></div></div></div>
 <div id="hint">Say it out loud, then tap or press Space to jump</div>
-<div class="ov" id="menu"><div class="card" id="mainMenuCard"><h1>Dhikr Jump</h1><p>Choose what you want to recite.</p><div id="list"></div><button class="lnk" id="addB" type="button">＋ Add your own dua</button><div id="preview"><div id="previewLabel">Selected dua</div><div id="previewAr"></div><div id="previewTr"></div></div><label id="repsLabel" for="repsInput">Number of repetitions</label><input id="repsInput" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric"><div class="menu-actions"><button id="go">Begin</button></div><p id="today" style="text-align:center;margin:12px 0 0"></p><div id="appCredit">App by <strong>Salam Khan</strong><nav id="appSocials" aria-label="Salam Khan social links">
+<div class="ov" id="menu"><div class="card" id="mainMenuCard"><div id="menuHeading"><div><h1>DhikrFlow</h1><p>Choose what you want to recite.</p></div>
+<div id="characterPicker"><button id="characterToggle" type="button" aria-expanded="false">👨 <span>Adult man</span> <span aria-hidden="true">⌄</span></button>
+<div id="characterOptions" class="hide" role="group" aria-label="Choose your character">
+<button type="button" data-character="man">👨 <span>Adult man</span></button>
+<button type="button" data-character="woman">🧕 <span>Hijab woman</span></button>
+<button type="button" data-character="boy">👦 <span>Little boy</span></button>
+<button type="button" data-character="girl">👧 <span>Little girl</span></button>
+</div></div></div><div id="list"></div><button class="lnk" id="addB" type="button">＋ Add your own dua</button><div id="preview"><div id="previewLabel">Selected dua</div><div id="previewAr"></div><div id="previewTr"></div></div><label id="repsLabel" for="repsInput">Number of repetitions</label><input id="repsInput" type="number" min="1" max="1000" step="1" value="100" inputmode="numeric"><div class="menu-actions"><button id="go">Begin</button></div><p id="today" style="text-align:center;margin:12px 0 0"></p><div id="appCredit">App by <strong>Salam Khan</strong><nav id="appSocials" aria-label="Salam Khan social links">
 <a href="https://www.youtube.com/@salamthekhan" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M22 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.5A2.5 2.5 0 0 0 2.4 7.3C2 8.8 2 12 2 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.5a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12Z"/><path d="m10 9 5 3-5 3z"/></svg></a>
 <a href="https://www.instagram.com/salamthekhan/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
 <a href="https://www.facebook.com/salamthekhan" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24"><path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h1.7V1.4C17 1.2 15.8 1 14.3 1 11.2 1 9 2.9 9 6.4V9H6v4h3v8z"/></svg></a>
@@ -193,13 +208,68 @@ for(let i=0;i<16;i++){const c=new THREE.Group();for(let k=0;k<4;k++){const m=new
 const P=new THREE.Group(),B=new THREE.Group();P.add(B);
 function bx(g,c,x,y,z,p){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);m.castShadow=true;(p||B).add(m);return m}
 const SK=0xe8b98a,CR=0xf5efe2,DK=0x2b1d14;
-bx(new THREE.BoxGeometry(.7,1,.42),CR,0,.95,0);bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,-.17,.07,0);bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,.17,.07,0);
-bx(new THREE.BoxGeometry(.52,.5,.5),SK,0,1.7,0);bx(new THREE.BoxGeometry(.54,.3,.2),DK,0,1.78,.17);bx(new THREE.BoxGeometry(.54,.2,.12),DK,0,1.5,-.25);
-bx(new THREE.CylinderGeometry(.3,.3,.17,16),0xffffff,0,2.05,0);
-bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,-.12,1.76,-.26);bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,.12,1.76,-.26);
-const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.46,1.4,0);armR.position.set(.46,1.4,0);
-[armL,armR].forEach(a=>{bx(new THREE.BoxGeometry(.18,.6,.2),CR,0,-.3,0,a);bx(new THREE.BoxGeometry(.16,.14,.18),SK,0,-.65,0,a);B.add(a)});
-S.add(P);
+const armL=new THREE.Group(),armR=new THREE.Group();
+const characterInfo={man:{label:"Adult man",icon:"👨"},woman:{label:"Hijab woman",icon:"🧕"},boy:{label:"Little boy",icon:"👦"},girl:{label:"Little girl",icon:"👧"}};
+let selectedCharacter="man";try{selectedCharacter=localStorage.getItem("dhikrflow-character")||"man"}catch(e){}
+if(!characterInfo[selectedCharacter])selectedCharacter="man";
+function buildCharacter(type){
+ B.clear();
+ armL.clear();armR.clear();
+ // Keep the original adult male model exactly as it was in the first version.
+ if(type==="man"){
+  bx(new THREE.BoxGeometry(.7,1,.42),CR,0,.95,0);
+  bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,-.17,.07,0);
+  bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,.17,.07,0);
+  bx(new THREE.BoxGeometry(.52,.5,.5),SK,0,1.7,0);
+  bx(new THREE.BoxGeometry(.54,.3,.2),DK,0,1.78,.17);
+  bx(new THREE.BoxGeometry(.54,.2,.12),DK,0,1.5,-.25);
+  bx(new THREE.CylinderGeometry(.3,.3,.17,16),0xffffff,0,2.05,0);
+  bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,-.12,1.76,-.26);
+  bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,.12,1.76,-.26);
+  armL.position.set(-.46,1.4,0);armR.position.set(.46,1.4,0);
+  [armL,armR].forEach(a=>{bx(new THREE.BoxGeometry(.18,.6,.2),CR,0,-.3,0,a);bx(new THREE.BoxGeometry(.16,.14,.18),SK,0,-.65,0,a);B.add(a)});
+  return;
+ }
+ if(type==="woman"){
+  // Full black hijab/niqab and abaya. No face or hair/skin is visible; only hands.
+  const black=0x080808;
+  bx(new THREE.BoxGeometry(.7,1,.42),black,0,.95,0);
+  bx(new THREE.BoxGeometry(.2,.14,.3),0x171717,-.17,.07,0);
+  bx(new THREE.BoxGeometry(.2,.14,.3),0x171717,.17,.07,0);
+  // Black head covering and completely covered face.
+  bx(new THREE.SphereGeometry(.34,12,10),black,0,1.76,0);
+  bx(new THREE.BoxGeometry(.56,.38,.16),black,0,1.62,-.19);
+  // Long black veil drapes over the shoulders and upper chest.
+  bx(new THREE.BoxGeometry(.82,.58,.38),black,0,1.28,.015);
+  armL.position.set(-.46,1.4,0);armR.position.set(.46,1.4,0);
+  [armL,armR].forEach(a=>{bx(new THREE.BoxGeometry(.18,.6,.2),black,0,-.3,0,a);bx(new THREE.BoxGeometry(.16,.14,.18),SK,0,-.65,0,a);B.add(a)});
+  return;
+ }
+ // Children use the same simple character design, just slightly smaller and with colorful clothes.
+ const childScale=.82;
+ const shirt=type==="boy"?0x397fc1:0xd65b91;
+ bx(new THREE.BoxGeometry(.7,1,.42),shirt,0,.95,0);
+ bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,-.17,.07,0);
+ bx(new THREE.BoxGeometry(.2,.14,.3),0x3a2a1c,.17,.07,0);
+ bx(new THREE.BoxGeometry(.52,.5,.5),SK,0,1.7,0);
+ bx(new THREE.BoxGeometry(.54,.3,.2),DK,0,1.78,.17);
+ bx(new THREE.BoxGeometry(.54,.2,.12),DK,0,1.5,-.25);
+ bx(new THREE.CylinderGeometry(.3,.3,.17,16),type==="boy"?0x397fc1:0xd65b91,0,2.05,0);
+ bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,-.12,1.76,-.26);
+ bx(new THREE.BoxGeometry(.08,.08,.04),0x000000,.12,1.76,-.26);
+ armL.position.set(-.46,1.4,0);armR.position.set(.46,1.4,0);
+ [armL,armR].forEach(a=>{bx(new THREE.BoxGeometry(.18,.6,.2),shirt,0,-.3,0,a);bx(new THREE.BoxGeometry(.16,.14,.18),SK,0,-.65,0,a);B.add(a)});
+ B.scale.setScalar(childScale);
+}
+buildCharacter(selectedCharacter);S.add(P);
+function updateCharacterPicker(){
+ const info=characterInfo[selectedCharacter];
+ $("characterToggle").innerHTML=info.icon+' <span>'+info.label+'</span> <span aria-hidden="true">⌄</span>';
+ document.querySelectorAll("#characterOptions [data-character]").forEach(b=>{b.classList.toggle("active",b.dataset.character===selectedCharacter);b.setAttribute("aria-pressed",String(b.dataset.character===selectedCharacter))});
+}
+$("characterToggle").onclick=()=>{const options=$("characterOptions"),opening=options.classList.contains("hide");options.classList.toggle("hide",!opening);$("characterToggle").setAttribute("aria-expanded",String(opening))};
+document.querySelectorAll("#characterOptions [data-character]").forEach(b=>{b.onclick=()=>{selectedCharacter=b.dataset.character;try{localStorage.setItem("dhikrflow-character",selectedCharacter)}catch(e){}buildCharacter(selectedCharacter);updateCharacterPicker();$("characterOptions").classList.add("hide");$("characterToggle").setAttribute("aria-expanded","false")}});
+updateCharacterPicker();
 const pg=new THREE.BoxGeometry(.14,.14,.14),parts=[];
 for(let i=0;i<36;i++){const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:i%2?0xc8ad76:0x9aa58a}));m.visible=false;S.add(m);parts.push({m,v:new THREE.Vector3(),l:0})}
 function burst(p){parts.forEach(q=>{q.m.position.copy(p);q.m.position.y+=.2;q.v.set((Math.random()-.5)*5,2+Math.random()*4,(Math.random()-.5)*5);q.l=.8;q.m.visible=true})}
@@ -233,22 +303,6 @@ function updateSoundButton(){
 }
 $("soundBtn").onclick=()=>{soundEnabled=!soundEnabled;updateSoundButton();if(!soundEnabled&&ac&&ac.state==="running"){try{ac.suspend()}catch(e){}}else if(soundEnabled&&ac&&ac.state==="suspended"){try{ac.resume()}catch(e){}}};
 updateSoundButton();
-// Live presence is powered by the companion Cloudflare Worker in /cloudflare-presence-worker.
-// Replace this placeholder with the Worker WebSocket URL after deploying it.
-const PRESENCE_WS_URL="wss://YOUR-WORKER.your-subdomain.workers.dev/ws";
-(function connectPresence(){
- const out=$("presenceCount");
- if(PRESENCE_WS_URL.includes("YOUR-WORKER")){out.textContent="—";return;}
- let socket, retry=2000, heartbeat;
- function connect(){
-  try{socket=new WebSocket(PRESENCE_WS_URL);}catch(e){out.textContent="—";return;}
-  socket.onopen=()=>{retry=2000;socket.send("count");heartbeat=setInterval(()=>{if(socket.readyState===WebSocket.OPEN)socket.send("count")},25000)};
-  socket.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==="presence"&&Number.isFinite(d.count))out.textContent=d.count.toLocaleString()}catch(err){}};
-  socket.onclose=()=>{clearInterval(heartbeat);out.textContent="—";setTimeout(connect,retry);retry=Math.min(retry*1.7,30000)};
-  socket.onerror=()=>{try{socket.close()}catch(e){}};
- }
- connect();
-})();
 $("menuBtn").onclick=()=>{playing=false;showToday();$("menu").classList.remove("hide")};
 $("again").onclick=()=>{showToday();$("done").classList.add("hide");$("menu").classList.remove("hide")};
 let last=performance.now(),camT=new THREE.Vector3();

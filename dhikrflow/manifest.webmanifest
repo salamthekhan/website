@@ -1,7 +1,7 @@
 {
   "id": "/dhikr-jump/",
-  "name": "Dhikr Jump",
-  "short_name": "Dhikr Jump",
+  "name": "DhikrFlow",
+  "short_name": "DhikrFlow",
   "description": "A simple 3D dhikr and dua recitation game.",
   "start_url": "./",
   "scope": "./",
