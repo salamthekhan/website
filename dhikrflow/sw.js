@@ -1,4 +1,4 @@
-const CACHE_NAME = "dhikr-jump-v1";
+const CACHE_NAME = "dhikrflow-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
